@@ -2,9 +2,9 @@ import numpy as np
 from copy import deepcopy
 from random import sample
 
-def k_means_mm(points, n_clusters = 8, outliers_proportion = .1, max_iters = 1000, tol = .0001):
+def k_means_mm(points, n_clusters, outliers_proportion = .1, max_iters = 1000, tol = 1e-5):
 	n_points = len(points)
-	n_outliers = int(n_clusters * outliers_proportion)
+	n_outliers = int(n_points * outliers_proportion)
 	center = sample(points, n_clusters)
 	iters = 0
 	while True:
@@ -28,5 +28,7 @@ def k_means_mm(points, n_clusters = 8, outliers_proportion = .1, max_iters = 100
 			new_center[i] /= cluster_size[i]
 			centers_shift += ((new_center[i] - center[i]) ** 2).sum()
 		if iters >= max_iters or centers_shift < tol * tol:
-			return new_center, partitioned_indices[-n_outliers:]
+			ret = partitioned_indices[-n_outliers:]
+			ret.sort()
+			return new_center, ret
 		center = deepcopy(new_center)
